@@ -58,8 +58,7 @@ cluster-status:
     echo -n "  k3s pods:            "; ssh ${GHOST} "ssh ${KNUCKLE1} '${KBC} get pods -A --no-headers 2>/dev/null | grep -c Running'" 2>/dev/null | tr -d ' ' || echo "ssh failed"
     echo -n "  KubeVirt (pods):     "; ssh ${GHOST} "ssh ${KNUCKLE1} '${KBC} get pods -n kubevirt --no-headers 2>/dev/null | grep -c Running'" 2>/dev/null | tr -d ' ' || echo "ssh failed"
     echo -n "  Argo (pods):         "; ssh ${GHOST} "ssh ${KNUCKLE1} '${KBC} get pods -n argo --no-headers 2>/dev/null | grep -c Running'" 2>/dev/null | tr -d ' ' || echo "ssh failed"
-    echo -n "  Titan VMs:           "; ssh ${GHOST} "ssh ${KNUCKLE1} '${KBC} get vm -A --no-headers 2>/dev/null | grep -c true || echo 0'" 2>/dev/null | tr -d ' 
-' || echo "ssh failed"
+    echo -n "  Titan VMs:           "; ssh ${GHOST} "ssh ${KNUCKLE1} '${KBC} get vm -A --no-headers 2>/dev/null | grep -c true || echo 0'" 2>/dev/null | tr -d ' \n' || echo "ssh failed"
     echo ""
     echo "Done. Dashboard: http://${GHOST_IP}:8091"
 
@@ -124,24 +123,24 @@ configure-kubestellar-proxy USERNAME="jorge":
     LINUX_USER={{USERNAME}}
     INIT_SCRIPT="localStorage.setItem(\\\"kc-demo-mode\\\",\\\"false\\\");if(!localStorage.getItem(\\\"kc-user-cache\\\"))localStorage.setItem(\\\"kc-user-cache\\\",JSON.stringify({id:\\\"local-${LINUX_USER}\\\",github_id:\\\"local-${LINUX_USER}\\\",github_login:\\\"${LINUX_USER}\\\",role:\\\"admin\\\",onboarded:true}));"
     ssh ${GHOST} "mkdir -p ~/certs/nginx && cat > ~/certs/nginx/nginx.conf << NGINXEOF
-events {}
-http {
-    server {
-        listen 8090 ssl;
-        ssl_certificate     /certs/192.168.1.102+3.pem;
-        ssl_certificate_key /certs/192.168.1.102+3-key.pem;
-        ssl_protocols       TLSv1.2 TLSv1.3;
-        location / {
-            proxy_pass http://127.0.0.1:9191;
-            proxy_set_header Host \\\$host;
-            sub_filter '</head>' '<script>${INIT_SCRIPT}</script></head>';
-            sub_filter_once  on;
-            sub_filter_types text/html;
+    events {}
+    http {
+        server {
+            listen 8090 ssl;
+            ssl_certificate     /certs/192.168.1.102+3.pem;
+            ssl_certificate_key /certs/192.168.1.102+3-key.pem;
+            ssl_protocols       TLSv1.2 TLSv1.3;
+            location / {
+                proxy_pass http://127.0.0.1:9191;
+                proxy_set_header Host \\\$host;
+                sub_filter '</head>' '<script>${INIT_SCRIPT}</script></head>';
+                sub_filter_once  on;
+                sub_filter_types text/html;
+            }
         }
     }
-}
-NGINXEOF
-systemctl --user enable --now kubestellar-proxy.service"
+    NGINXEOF
+    systemctl --user enable --now kubestellar-proxy.service"
     @echo "✓ KubeStellar proxy → https://${GHOST_IP}:8090 (live mode, user: {{USERNAME}})"
 
 # Check KubeStellar Console health on ghost
@@ -217,7 +216,7 @@ dashboard-status HOST="jorge@192.168.1.102":
     echo "=== Dashboard ==="
     curl -sf "http://${GHOST_IP}:8091/" > /dev/null && echo " ✅ http://${GHOST_IP}:8091" || echo " ❌ not reachable"
     echo "=== Container ==="
-    ssh {{HOST}} "podman ps --filter name=bluespeed-dashboard --format 'Status: {{.Status}} | Image: {{.Image}}'" 2>/dev/null || echo " (ssh failed)"
+    ssh {{HOST}} "podman ps --filter name=bluespeed-dashboard --format 'Status: {{{{.Status}} | Image: {{{{.Image}}'" 2>/dev/null || echo " (ssh failed)"
 
 # Restart the dashboard container on ghost
 dashboard-restart HOST="jorge@192.168.1.102":
@@ -548,23 +547,23 @@ ghost-add-guac-forward:
     set -euo pipefail
     GHOST="jorge@192.168.1.102"
     ssh ${GHOST} 'cat > /tmp/socat-guacamole.service << '"'"'SVCEOF'"'"'
-[Unit]
-Description=socat forward: ghost:30190 -> knuckle-1:30190 (Guacamole)
-After=network.target
+    [Unit]
+    Description=socat forward: ghost:30190 -> knuckle-1:30190 (Guacamole)
+    After=network.target
 
-[Service]
-ExecStart=/usr/bin/socat TCP-LISTEN:30190,fork,reuseaddr TCP:192.168.122.227:30190
-Restart=always
-RestartSec=5
+    [Service]
+    ExecStart=/usr/bin/socat TCP-LISTEN:30190,fork,reuseaddr TCP:192.168.122.227:30190
+    Restart=always
+    RestartSec=5
 
-[Install]
-WantedBy=default.target
-SVCEOF
-mkdir -p ~/.config/systemd/user
-mv /tmp/socat-guacamole.service ~/.config/systemd/user/socat-guacamole.service
-systemctl --user daemon-reload
-systemctl --user enable --now socat-guacamole.service
-systemctl --user is-active socat-guacamole.service'
+    [Install]
+    WantedBy=default.target
+    SVCEOF
+    mkdir -p ~/.config/systemd/user
+    mv /tmp/socat-guacamole.service ~/.config/systemd/user/socat-guacamole.service
+    systemctl --user daemon-reload
+    systemctl --user enable --now socat-guacamole.service
+    systemctl --user is-active socat-guacamole.service'
     echo "✓ ghost:30190 → 192.168.122.227:30190 forwarding active"
 
 # ── Fleet Node Management ────────────────────────────────────────────────────
