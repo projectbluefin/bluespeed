@@ -7,7 +7,7 @@
 # Docs: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/journaldreceiver/README.md
 #       https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/hostmetricsreceiver/README.md
 #
-# Version: 0.152.1 (keep in sync with deploy-agent.sh OTELCOL_VERSION)
+# Version: 0.163.2 (keep in sync with deploy-agent.sh OTELCOL_VERSION and the aggregator quadlet)
 # To update: change version in deploy-agent.sh and re-run ./deploy-agent.sh HOST
 
 receivers:

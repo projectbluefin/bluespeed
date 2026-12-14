@@ -13,8 +13,9 @@ set -euo pipefail
 HOST=${1:?usage: deploy-agent.sh user@host}
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# Pin to a known-good version. Update both here and in agent config comments together.
-OTELCOL_VERSION="0.152.1"
+# Pin to a known-good version matching the aggregator quadlet
+# (otel/ghost/quadlets/otelcol.container). Update both together.
+OTELCOL_VERSION="0.163.2"
 DOWNLOAD_URL="https://github.com/open-telemetry/opentelemetry-collector-releases/releases/download/v${OTELCOL_VERSION}/otelcol-contrib_${OTELCOL_VERSION}_linux_amd64.tar.gz"
 
 echo "→ Deploying OTel Collector agent v${OTELCOL_VERSION} to ${HOST}..."
