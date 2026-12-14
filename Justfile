@@ -76,6 +76,13 @@ setup-otel-agent HOST:
     @echo "→ Deploying OTel agent to {{HOST}}..."
     bash otel/deploy-agent.sh {{HOST}}
 
+# Check OTel agent status on a node (exits nonzero when the agent is not active)
+# Usage: just otel-agent-status HOST=jorge@192.168.1.247
+otel-agent-status HOST:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    ssh -o BatchMode=yes -o ConnectTimeout=5 {{HOST}} "systemctl --user is-active otelcol-agent.service && ~/.local/bin/otelcol-contrib --version"
+
 # Check observability stack status on the central node
 otel-status HOST:
     #!/usr/bin/env bash

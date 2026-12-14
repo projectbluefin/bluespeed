@@ -95,6 +95,18 @@ node-N ──►                                       │
                                   (logs)     (metrics)  (dashboards)
 ```
 
+Two-tier model (#23):
+
+- **External nodes (today):** `just setup-otel-agent HOST=...` installs the
+  `otelcol-contrib` binary as a systemd user service — the only option for
+  machines outside the k3s cluster (contributor laptops, exo-dakota), and the
+  only way to read the host journald natively. Agent and aggregator versions
+  are pinned to the same release (`OTELCOL_VERSION` in `otel/deploy-agent.sh`
+  matches `otel/ghost/quadlets/otelcol.container`); check a node any time with
+  `just otel-agent-status HOST=...`.
+- **In-cluster nodes (future):** once additional machines join the k3s
+  cluster, a DaemonSet agent replaces the per-node binary install there.
+
 ### Ports
 
 | Port | Service |
