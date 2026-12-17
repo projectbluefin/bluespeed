@@ -3,7 +3,7 @@ Description=Perses — dashboards (CNCF Sandbox)
 After=network-online.target prometheus.service loki.service
 
 [Container]
-Image=docker.io/persesdev/perses:v0.55.0@sha256:bda9946544da8086cfd2e34d586ca17036b1e8f53b4a52530773bc5b93f721c0
+Image=docker.io/persesdev/perses:v0.55.2@sha256:b1a0392cf8b04d2d45e1635ec7a743da90ec26c77d3b212106b1d6c887c5a55d
 ContainerName=perses
 Network=observability.network
 Volume=%h/bluespeed/otel/perses-data:/perses/db:z
